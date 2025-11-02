@@ -1,45 +1,84 @@
 /**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
+ * MiraFitPro App
+ * UI Only - Onboarding, Welcome, Login, Sign Up screens
  * @format
  */
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+import React, { useState } from 'react';
+import { StatusBar } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import Onboarding from './src/screens/Onboarding';
+import WelcomeScreen from './src/screens/WelcomeScreen';
+import LoginScreen from './src/screens/LoginScreen';
+import SignUpScreen from './src/screens/SignUpScreen';
+
+type Screen = 'onboarding' | 'welcome' | 'login' | 'signup';
 
 function App() {
-  const isDarkMode = useColorScheme() === 'dark';
+  const [currentScreen, setCurrentScreen] = useState<Screen>('onboarding');
+
+  const handleOnboardingComplete = () => {
+    setCurrentScreen('welcome');
+  };
+
+  const handleWelcomeLoginPress = () => {
+    setCurrentScreen('login');
+  };
+
+  const handleWelcomeSignUpPress = () => {
+    setCurrentScreen('signup');
+  };
+
+  const handleLoginSignUpPress = () => {
+    setCurrentScreen('signup');
+  };
+
+  const handleSignUpSignInPress = () => {
+    setCurrentScreen('login');
+  };
+
+  const handleBackPress = () => {
+    if (currentScreen === 'login' || currentScreen === 'signup') {
+      setCurrentScreen('welcome');
+    }
+  };
+
+  const renderScreen = () => {
+    switch (currentScreen) {
+      case 'onboarding':
+        return <Onboarding onDone={handleOnboardingComplete} />;
+      case 'welcome':
+        return (
+          <WelcomeScreen
+            onLoginPress={handleWelcomeLoginPress}
+            onSignUpPress={handleWelcomeSignUpPress}
+          />
+        );
+      case 'login':
+        return (
+          <LoginScreen
+            onSignUpPress={handleLoginSignUpPress}
+            onBackPress={handleBackPress}
+          />
+        );
+      case 'signup':
+        return (
+          <SignUpScreen
+            onSignInPress={handleSignUpSignInPress}
+            onBackPress={handleBackPress}
+          />
+        );
+      default:
+        return <Onboarding onDone={handleOnboardingComplete} />;
+    }
+  };
 
   return (
     <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
+      <StatusBar barStyle="light-content" translucent={false} />
+      {renderScreen()}
     </SafeAreaProvider>
   );
 }
-
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
-
-  return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
 
 export default App;
